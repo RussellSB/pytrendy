@@ -4,7 +4,10 @@ import pandas as pd
 import numpy as np
 
 
-def analyse_segments(df: pd.DataFrame, value_col: str, segments: list[dict]) -> list[dict]:
+CHANGE_RANK_DIRECTIONS = ('Any', 'Up/Down', 'Up', 'Down', 'Flat', 'Noise')
+
+
+def analyse_segments(df: pd.DataFrame, value_col: str, segments: list[dict], change_rank_direction: str = 'Any') -> list[dict]:
     """
     Enhances trend segments with quantitative metrics and rankings.
 
@@ -36,6 +39,9 @@ def analyse_segments(df: pd.DataFrame, value_col: str, segments: list[dict]) -> 
             Name of the column containing the signal to analyse.
         segments (list): 
             List of segment dictionaries with `'start'`, `'end'`, and `'direction'`.
+        change_rank_direction (str, optional):
+            Which segments are ranked by change. One of `'Any'`, `'Up/Down'`, `'Up'`, `'Down'`, `'Flat'`, `'Noise'`.
+            Segments outside the chosen set get no `'change_rank'`. Defaults to `'Any'`, which ranks every segment.
 
     Returns:
         list: 
@@ -72,8 +78,12 @@ def analyse_segments(df: pd.DataFrame, value_col: str, segments: list[dict]) -> 
     for i, _ in enumerate(segments_enhanced):
         segments_enhanced[i]['time_index'] = i+1
 
-    # Rank change, by steepest to shallowest change
-    sorted_segments = sorted(segments_enhanced, key=lambda x: abs(x.get('total_change', 0)), reverse=True)
+    # Rank change, by steepest to shallowest change, among the segments in the chosen direction
+    if change_rank_direction not in CHANGE_RANK_DIRECTIONS:
+        raise ValueError(f"change_rank_direction must be one of {list(CHANGE_RANK_DIRECTIONS)}, got {change_rank_direction!r}")
+    allowed_directions = {'Up', 'Down'} if change_rank_direction == 'Up/Down' else {change_rank_direction}
+    ranked_segments = [seg for seg in segments_enhanced if change_rank_direction == 'Any' or seg['direction'] in allowed_directions]
+    sorted_segments = sorted(ranked_segments, key=lambda x: abs(x.get('total_change', 0)), reverse=True)
     for i, seg in enumerate(sorted_segments):
         j = seg['time_index'] - 1
         segments_enhanced[j]['change_rank'] = int(i+1)

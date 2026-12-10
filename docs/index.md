@@ -106,7 +106,7 @@ results.filter_segments(direction='Up', sort_by='change_rank')[:3]
 | 4 | Up | 2025-02-10 | 2025-03-17 | gradual | 179.93% | 35 | 26.19 | 18.61 | 3 |
 | 1 | Up | 2025-01-02 | 2025-01-24 | gradual | 104.41% | 22 | 14.01 | 22.21 | 5 |
 
-`filter_segments` ranks segments by magnitude (`change_rank`). See the [API reference](reference/pytrendy/io/results_pytrendy/#pytrendy.io.results_pytrendy.PyTrendyResults.filter_segments) for all filter and sort options.
+`filter_segments` ranks segments by magnitude (`change_rank`). See the [API reference](reference/pytrendy/io/results_pytrendy/#pytrendy.io.results_pytrendy.PyTrendyResults.filter_segments) for all filter and sort options. By default every segment is ranked; pass `method_params={'change_rank_direction': 'Up'}` (or `'Down'`, `'Up/Down'`, `'Flat'`, `'Noise'`) to `detect_trends` to rank only that direction.
 
 For the full per-segment metrics table, use `results.df`.
 
