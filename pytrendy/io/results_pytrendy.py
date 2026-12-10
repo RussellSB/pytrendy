@@ -5,6 +5,26 @@ import numpy as np
 from collections import Counter
 import math
 
+_RENAMED_COLUMNS = {'days': 'steps'}  # old name -> new name, renamed in v2.0.0
+
+
+class _ResultsFrame(pd.DataFrame):
+    """``DataFrame`` that explains renamed result columns instead of raising a bare ``KeyError``."""
+
+    @property
+    def _constructor(self):
+        return pd.DataFrame
+
+    def __getitem__(self, key):
+        if isinstance(key, str) and key in _RENAMED_COLUMNS and key not in self.columns:
+            new = _RENAMED_COLUMNS[key]
+            raise KeyError(
+                f"'{key}' was renamed to '{new}' in pytrendy 2.0.0, as it counts index steps rather "
+                f"than days. Use ['{new}'] instead, or pin pytrendy<2.0.0 to keep '{key}'."
+            )
+        return super().__getitem__(key)
+
+
 class PyTrendyResults: 
     """
     Wrapper class for accessing and analysing detected trend segments.
@@ -84,7 +104,7 @@ class PyTrendyResults:
         df = df[cols]
 
         df = df.set_index('time_index')
-        self.df_summary = df
+        self.df_summary = _ResultsFrame(df)
 
         # Set summary
         self.summary = summary
@@ -133,7 +153,7 @@ class PyTrendyResults:
         
         df = pd.DataFrame(self.segments)
         df = df.set_index('time_index')
-        self.df = df
+        self.df = _ResultsFrame(df)
 
     def filter_segments(self, direction: str = 'Any', sort_by: str = 'time_index', format: str = 'df') -> list | pd.DataFrame:
         """

@@ -814,3 +814,17 @@ class TestDaysColumnRenamed:
             for seg in results.segments:
                 assert 'steps' in seg
                 assert 'days' not in seg
+
+    @pytest.mark.core
+    def test_days_lookup_explains_rename(self):
+        """Looking up `days` raises a KeyError that points to `steps`; other lookups are unchanged."""
+        df = pt.load_data('series_synthetic')
+        results = pt.detect_trends(df, date_col='date', value_col='gradual', plot=False)
+        for frame in (results.df, results.df_summary):
+            with pytest.raises(KeyError, match=r"renamed to 'steps'.*pytrendy<2\.0\.0"):
+                frame['days']
+            with pytest.raises(KeyError) as excinfo:
+                frame['not_a_column']
+            assert 'renamed' not in str(excinfo.value)
+            assert len(frame['steps']) == len(frame)
+            assert type(frame[['steps']]) is pd.DataFrame
