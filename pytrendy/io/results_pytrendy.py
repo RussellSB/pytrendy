@@ -3,7 +3,6 @@
 import pandas as pd
 import numpy as np
 from collections import Counter
-import math
 
 class PyTrendyResults: 
     """
@@ -41,12 +40,13 @@ class PyTrendyResults:
 
         Sets ``self.best`` to the trend segment with the lowest ``change_rank`` (derived from
         each segment's cumulative ``total_change``). Sets ``self.best`` to ``None`` when no
-        trend segments exist.
+        trend segments exist, or when none of them were ranked (see ``change_rank_direction``).
         """
-        if len(self.trend_segments) == 0:
+        ranked_trends = [seg for seg in self.trend_segments if 'change_rank' in seg]
+        if len(ranked_trends) == 0:
             self.best = None
             return
-        self.best = min(self.trend_segments, key=lambda x: x.get('change_rank', math.inf))
+        self.best = min(ranked_trends, key=lambda x: x['change_rank'])
 
     def set_summary(self) -> None:
         """
@@ -78,7 +78,9 @@ class PyTrendyResults:
         # Set summary df (without extra details)
         df = pd.DataFrame(self.segments)
 
-        cols = ['time_index', 'direction', 'start', 'end', 'steps', 'total_change', 'change_rank']
+        cols = ['time_index', 'direction', 'start', 'end', 'steps', 'total_change']
+        if 'change_rank' in df.columns:  # absent when change_rank_direction matched no segment
+            cols += ['change_rank']
         if len(changes) > 1:  #  only include trend_class if atleast one trend exists
             cols += ['trend_class']
         df = df[cols]
@@ -111,6 +113,8 @@ class PyTrendyResults:
         if len(self.filter_segments(direction='Up/Down')) == 0:
             print('Detected no trends...')
             return
+        elif self.best is None:
+            print('No trend was ranked, so there is no best trend (see change_rank_direction).\n')
         else:
             print(f'The best detected trend is {self.best["direction"]} between {descriptor} {self.best["start"]} - {self.best["end"]}\n')
 

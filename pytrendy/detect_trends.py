@@ -52,6 +52,7 @@ def detect_trends(df: pd.DataFrame,
             - **abrupt_padding** (`int`): Number of days to pad after abrupt transitions. Defaults to `0`.
             - **gradual_padding** (`int`): Number of days to pad after gradual trend ends. Defaults to `0`.
             - **avoid_noise** (`bool`): Whether to avoid noisy segments in trend detection. Defaults to `True`.
+            - **change_rank_direction** (`str`): Which segments `change_rank` is computed over: `'Any'`, `'Up/Down'`, `'Up'`, `'Down'`, `'Flat'` or `'Noise'`. Segments outside the chosen set get no rank, and the plot only labels ranked segments. Defaults to `'Any'`.
         signal_params (dict, optional):
             Optional parameters to customize the signal-processing constants. Supported keys (independent from `method_params`):
 
@@ -117,6 +118,7 @@ def detect_trends(df: pd.DataFrame,
         'abrupt_padding': method_params.get('abrupt_padding', 0),
         'gradual_padding': method_params.get('gradual_padding', 0),
         'avoid_noise': method_params.get('avoid_noise', True),
+        'change_rank_direction': method_params.get('change_rank_direction', 'Any'),
     }
 
     # Configures signal-processing constants. The external index lets the smoothing window default to a
@@ -127,7 +129,7 @@ def detect_trends(df: pd.DataFrame,
     df = process_signals(df, value_col, method_params, signal_params, debug)
     segments = get_segments(df, signal_params)
     segments = refine_segments(df, value_col, segments, method_params, signal_params)
-    segments = analyse_segments(df, value_col, segments)
+    segments = analyse_segments(df, value_col, segments, method_params['change_rank_direction'])
 
     # Translate internal segment boundaries back to the user's external index values.
     segments = prep_index.remap_boundaries(segments, index_lookup)
