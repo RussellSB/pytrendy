@@ -2,12 +2,14 @@ site_name: PyTrendy
 
 nav:
   - Home: index.md
+  - Tune trend detection windows: tuning-signal-params.md
   - Example Gallery:
     - Overview: examples/index.md
     - Fundamentals:
       - Gradual: examples/fundamentals/gradual.ipynb
       - Abrupt: examples/fundamentals/abrupt.ipynb
       - Noise: examples/fundamentals/noise.ipynb
+    - Tune detection windows: examples/tuning_signal_params.ipynb
   - API Reference: reference
   - Contribution Guide: contributing.md
   - What's New: whats-new.md
