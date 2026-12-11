@@ -820,7 +820,7 @@ class TestDaysColumnRenamed:
         """Looking up `days` raises a KeyError that points to `steps`; other lookups are unchanged."""
         df = pt.load_data('series_synthetic')
         results = pt.detect_trends(df, date_col='date', value_col='gradual', plot=False)
-        for frame in (results.df, results.df_summary):
+        for frame in (results.df, results.df_summary, results.filter_segments()):
             with pytest.raises(KeyError, match=r"renamed to 'steps'.*pytrendy<2\.0\.0"):
                 frame['days']
             with pytest.raises(KeyError) as excinfo:

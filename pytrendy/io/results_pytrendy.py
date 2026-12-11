@@ -199,6 +199,6 @@ class PyTrendyResults:
             df = pd.DataFrame(segments)
             if len(segments) > 0:
                 df = df.set_index('time_index')
-            return df
+            return _ResultsFrame(df)
         
         return segments
